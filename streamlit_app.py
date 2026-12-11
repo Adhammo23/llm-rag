@@ -7,7 +7,8 @@ import os
 
 import streamlit as st
 
-from rag import answer_question, format_answer, get_store, load_env
+import build_db
+from rag import DB_DIR, answer_question, format_answer, get_store, load_env
 
 load_env()
 
@@ -18,13 +19,15 @@ try:
 except Exception:
     pass
 
-
-@st.cache_resource
+@st.cache_resource(show_spinner="Building the vector index (first run only)...")
 def store():
+    if not os.path.isdir(DB_DIR):
+        build_db.main()
     return get_store()
 
 
 st.set_page_config(page_title="Academy File Assistant", page_icon="📚")
+store()
 st.title("Academy File Assistant (RAG)")
 st.caption("Answers only from the files, shows sources, and refuses when information is missing.")
 
